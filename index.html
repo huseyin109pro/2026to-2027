@@ -93,6 +93,15 @@
       box-shadow: 0 0 32px rgba(212, 175, 55, 0.45);
       background: linear-gradient(135deg, rgba(212, 175, 55, 0.35), rgba(122, 16, 25, 0.45));
     }
+    .btn-gold:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+      box-shadow: none;
+    }
+    .btn-gold:disabled:hover {
+      transform: none;
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.22), rgba(122, 16, 25, 0.3));
+    }
 
     /* ============ STAGE 1: GALAXY & LIVE TIMER ============ */
     #stage-galaxy {
@@ -601,7 +610,7 @@
       <div class="cd-box"><div class="cd-num" id="cd-m">00</div><div class="cd-lbl">دقيقة</div></div>
       <div class="cd-box"><div class="cd-num" id="cd-s">00</div><div class="cd-lbl">ثانية</div></div>
     </div>
-    <button class="btn-gold" onclick="goToStage('stage-gate')">افتح البوابة</button>
+    <button class="btn-gold" id="open-gate-btn" onclick="goToStage('stage-gate')" disabled>افتح البوابة</button>
   </section>
 
   <!-- STAGE 3: Security Gate -->
@@ -703,6 +712,10 @@
   <script>
     // Stage navigation
     function goToStage(id) {
+      const protectedStages = ['stage-gate', 'stage-lantern', 'stage-gallery', 'stage-envelope'];
+      if (protectedStages.includes(id) && Date.now() < targetNY.getTime()) {
+        id = 'stage-countdown';
+      }
       document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
       const target = document.getElementById(id);
       if (target) {
@@ -815,6 +828,7 @@
       document.getElementById('cd-h').textContent = String(h).padStart(2, '0');
       document.getElementById('cd-m').textContent = String(m).padStart(2, '0');
       document.getElementById('cd-s').textContent = String(s).padStart(2, '0');
+      document.getElementById('open-gate-btn').disabled = targetNY.getTime() > now.getTime();
     }
     updateCountdown();
     setInterval(updateCountdown, 1000);
